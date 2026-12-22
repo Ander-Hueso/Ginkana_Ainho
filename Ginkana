@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Misión Navidad">
+  <title>Operación No-Regalo</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --primary: #e11d48;
+      --accent: #fbbf24; --text: #f8fafc; --muted: #94a3b8; --success: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0; padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 100%; max-width: 420px; background: var(--card);
+      border-radius: 20px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.08); text-align: center; margin: auto 0;
+    }
+    .badge {
+      display: inline-block; background: rgba(225, 29, 72, 0.2); color: #fda4af;
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+      margin-bottom: 10px; text-transform: uppercase;
+    }
+    h1 { font-size: 24px; margin: 0 0 12px; color: var(--accent); }
+    h2 { font-size: 20px; margin: 0 0 10px; }
+    p { font-size: 15px; line-height: 1.5; color: #e2e8f0; margin: 0 0 16px; }
+    .small-note { font-size: 13px; color: var(--muted); font-style: italic; }
+    .btn {
+      background: var(--primary); color: white; border: none; padding: 14px 20px;
+      font-size: 16px; font-weight: 700; border-radius: 12px; width: 100%;
+      cursor: pointer; margin-top: 8px; display: inline-block; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-secondary { background: #334155; }
+    .btn-success { background: var(--success); color: #064e3b; }
+    .btn-yt { background: #dc2626; margin-bottom: 10px; }
+    input[type="text"] {
+      width: 100%; padding: 14px; font-size: 18px; text-align: center;
+      text-transform: uppercase; border-radius: 12px; border: 2px solid #475569;
+      background: #0f172a; color: white; font-weight: bold; letter-spacing: 2px; margin-bottom: 10px;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+    #runaway-area {
+      position: relative; height: 180px; width: 100%; margin: 10px 0;
+      border: 1px dashed rgba(255,255,255,0.15); border-radius: 12px;
+    }
+    #runaway-btn {
+      position: absolute; width: auto; padding: 12px 18px; top: 65px;
+      left: 50%; transform: translateX(-50%); transition: all 0.15s ease;
+    }
+    .puzzle-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      width: 270px; height: 270px; margin: 12px auto; background: #0f172a; padding: 4px; border-radius: 12px;
+    }
+    .puzzle-tile {
+      width: 100%; height: 100%; background-size: 262px 262px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.8); cursor: pointer;
+    }
+    .puzzle-empty { background: transparent !important; cursor: default; }
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px auto; max-width: 320px; }
+    .mem-card {
+      aspect-ratio: 1; background: #334155; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; font-size: 26px; cursor: pointer; overflow: hidden; border: 2px solid #475569;
+    }
+    .mem-card img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .mem-card.flipped { background: #0f172a; border-color: var(--accent); }
+    .mem-card.flipped img { display: block; }
+    .mem-card.matched { border-color: var(--success); opacity: 0.85; }
+    .simon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 240px; margin: 16px auto; }
+    .simon-btn { height: 105px; border-radius: 18px; opacity: 0.45; transition: opacity 0.15s; cursor: pointer; }
+    .simon-btn.lit { opacity: 1; box-shadow: 0 0 20px currentColor; }
+    #s-0 { background: #ef4444; color: #ef4444; }
+    #s-1 { background: #3b82f6; color: #3b82f6; }
+    #s-2 { background: #10b981; color: #10b981; }
+    #s-3 { background: #f59e0b; color: #f59e0b; }
+    #tetris-canvas { background: #090d16; border: 2px solid #475569; border-radius: 8px; display: block; margin: 8px auto; }
+    .tetris-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .t-ctrl { background: #334155; color: white; border: none; padding: 14px 0; border-radius: 10px; font-size: 20px; font-weight: bold; }
+    .song-option {
+      background: #0f172a; border: 2px solid #334155; padding: 12px;
+      border-radius: 12px; margin-bottom: 10px; text-align: left; cursor: pointer;
+    }
+    .song-option.selected { border-color: var(--accent); background: rgba(251, 191, 36, 0.1); }
+    .song-title { font-weight: 700; font-size: 15px; display: block; }
+    .song-sub { font-size: 12px; color: var(--muted); }
+    #scratch-container {
+      position: relative; width: 280px; height: 160px; margin: 16px auto;
+      border-radius: 16px; overflow: hidden; border: 2px solid var(--accent);
+    }
+    #scratch-secret {
+      position: absolute; inset: 0; background: #0f172a; display: flex;
+      flex-direction: column; align-items: center; justify-content: center; padding: 15px; font-weight: bold;
+    }
+    #scratch-canvas { position: absolute; inset: 0; z-index: 2; touch-action: none; }
+    .clue-box {
+      background: rgba(251, 191, 36, 0.12); border: 1px dashed var(--accent);
+      padding: 14px; border-radius: 12px; margin: 14px 0;
+    }
+    .error-msg { color: #fb7185; font-size: 13px; font-weight: 600; min-height: 20px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="step-1" class="step active">
+    <span class="badge">Fase 1 de 9</span>
+    <h1>🎄 ¡Alto ahí!</h1>
+    <p>Dijimos que no nos íbamos a regalar nada por Navidad... así que técnicamente esto <strong>no es un regalo</strong>, es una prueba de supervivencia.</p>
+    <p class="small-note">Truco: Pulsa abajo en "Compartir" y dale a "Añadir a pantalla de inicio" para jugarlo como App.</p>
+    <div id="runaway-area"><button id="runaway-btn" class="btn">Empezar Misión</button></div>
+    <p id="runaway-msg" class="small-note">Pulsa el botón si te atreves...</p>
+  </div>
+
+  <div id="step-2" class="step">
+    <span class="badge">Fase 2 de 9</span>
+    <h2>🧩 Recompón el recuerdo</h2>
+    <p>Demuestra que tienes vista de fotógrafa ordenando nuestra foto.</p>
+    <div id="puzzle-board" class="puzzle-grid"></div>
+    <button class="btn btn-secondary" onclick="skipPuzzleHint()" style="font-size:12px; padding:8px;">Me he atascado, dame una ayudita</button>
+  </div>
+
+  <div id="step-3" class="step">
+    <span class="badge">Fase 3 de 9</span>
+    <h2>📸 Encuentra las parejas</h2>
+    <p>Encuentra las 8 parejas iguales para desbloquear la primera pista física por la casa.</p>
+    <div id="memory-board" class="memory-grid"></div>
+  </div>
+
+  <div id="step-4" class="step">
+    <span class="badge">Fase 4 de 9</span>
+    <h2>🚦 Simón Dice</h2>
+    <p>Memoriza y repite la secuencia de colores hasta llegar al <strong>nivel 5</strong>.</p>
+    <p id="simon-status" style="font-weight:bold; color:var(--accent);">Pulsa Iniciar para ver los colores</p>
+    <div class="simon-grid">
+      <div class="simon-btn" id="s-0" onclick="handleSimonClick(0)"></div>
+      <div class="simon-btn" id="s-1" onclick="handleSimonClick(1)"></div>
+      <div class="simon-btn" id="s-2" onclick="handleSimonClick(2)"></div>
+      <div class="simon-btn" id="s-3" onclick="handleSimonClick(3)"></div>
+    </div>
+    <button id="simon-start-btn" class="btn" onclick="startSimon()">Iniciar Secuencia</button>
+  </div>
+
+  <div id="step-5" class="step">
+    <span class="badge">Fase 5 de 9</span>
+    <h2>📦 ¡A buscar!</h2>
+    <div class="clue-box"><strong>PISTA 1:</strong> Ve a mi habitación y busca dentro del armario. Allí encontrarás tu paquete...</div>
+    <p>Cuando lo hayas abierto todo y encontrado la palabra clave secreta, escríbela aquí abajo:</p>
+    <input type="text" id="code-buzo" placeholder="CLAVE SECRETA">
+    <div id="err-buzo" class="error-msg"></div>
+    <button class="btn" onclick="checkCode('code-buzo', 'BUZO', 'err-buzo', 6)">Desbloquear Siguiente Fase</button>
+  </div>
+
+  <div id="step-6" class="step">
+    <span class="badge">Fase 6 de 9</span>
+    <h2>🤿 ¡A bailar, buzo!</h2>
+    <p>Ponte <strong>el gorro, las gafas y las aletas</strong>. Elige una canción y báilala <strong>ENTERA</strong> estilo Just Dance mientras te grabo:</p>
+    <div class="song-option" onclick="selectDance(0, 'Rasputin Boney M Just Dance')">
+      <span class="song-title">1. Rasputin – Boney M.</span>
+      <span class="song-sub">Saltos rusos y patadas imposibles con aletas</span>
+    </div>
+    <div class="song-option" onclick="selectDance(1, 'YMCA Village People Just Dance')">
+      <span class="song-title">2. YMCA – Village People</span>
+      <span class="song-sub">Clásico teatral haciendo las letras con los brazos</span>
+    </div>
+    <div class="song-option" onclick="selectDance(2, 'Barbie Girl Aqua Just Dance')">
+      <span class="song-title">3. Barbie Girl – Aqua</span>
+      <span class="song-sub">Nivel fantasía y vergüenza máxima</span>
+    </div>
+    <div id="dance-action" style="display:none; margin-top:12px;">
+      <a id="yt-link" href="#" target="_blank" class="btn btn-yt">Abrir vídeo en YouTube</a>
+      <p class="small-note">Nota: Si te da mucha vergüenza, puedes invocar el comodín de bailarla juntos. Cuando acabes, pídele la clave al jurado.</p>
+      <input type="text" id="code-baile" placeholder="CLAVE DEL JURADO">
+      <div id="err-baile" class="error-msg"></div>
+      <button class="btn" onclick="checkCode('code-baile', 'BAILARINA', 'err-baile', 7)">Siguiente Pista</button>
+    </div>
+  </div>
+
+  <div id="step-7" class="step">
+    <span class="badge">Fase 7 de 9</span>
+    <h2>🐆 Sesión Top Model y Tetris</h2>
+    <div class="clue-box"><strong>PISTA 2:</strong> Ve andando con las aletas hasta la cocina y abre el <strong>microondas</strong>. Escanea el QR que hay dentro y escribe el código:</div>
+    <div id="qr-gate">
+      <input type="text" id="code-cocina" placeholder="CÓDIGO MICROONDAS">
+      <div id="err-cocina" class="error-msg"></div>
+      <button class="btn" onclick="unlockTigresa()">Validar Código Cocina</button>
+    </div>
+    <div id="tigresa-section" style="display:none;">
+      <p>Quítate el gorro y las gafas para salir guapa, pero <strong>déjate las aletas puestas</strong>. Haz <strong>3 poses sexys de tigresa</strong> para mis fotos. Cuando te dé el visto bueno, te diré la clave:</p>
+      <input type="text" id="code-tigresa" placeholder="CLAVE TIGRESA">
+      <div id="err-tigresa" class="error-msg"></div>
+      <button class="btn" onclick="unlockTetris()">Abrir Mini-Tetris</button>
+    </div>
+    <div id="tetris-section" style="display:none;">
+      <p>Completa <strong>2 líneas</strong> (con las aletas puestas). Líneas: <strong id="t-lines" style="color:var(--accent);">0 / 2</strong></p>
+      <canvas id="tetris-canvas" width="200" height="320"></canvas>
+      <div class="tetris-controls">
+        <button class="t-ctrl" onclick="tMove(-1)">◀</button>
+        <button class="t-ctrl" onclick="tRotate()">↻</button>
+        <button class="t-ctrl" onclick="tDrop()">▼</button>
+        <button class="t-ctrl" onclick="tMove(1)">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step-8" class="step">
+    <span class="badge">Fase 8 de 9</span>
+    <h2>🎤 Concierto en la Terraza</h2>
+    <p>Sal a la terraza (con las aletas) y elige uno de estos temazos para cantar el estribillo <strong>a pleno pulmón</strong>:</p>
+    <div class="song-option" onclick="selectSing(0)">
+      <span class="song-title">1. All I Want for Christmas Is You</span>
+      <span class="song-sub">Mariah Carey (intentando llegar a los agudos)</span>
+    </div>
+    <div class="song-option" onclick="selectSing(1)">
+      <span class="song-title">2. I Will Survive</span>
+      <span class="song-sub">Gloria Gaynor (en plan diva dramática)</span>
+    </div>
+    <div class="song-option" onclick="selectSing(2)">
+      <span class="song-title">3. Mamma Mia</span>
+      <span class="song-sub">ABBA (teatral y a grito pelado)</span>
+    </div>
+    <div id="sing-action" style="display:none; margin-top:12px;">
+      <div class="clue-box"><strong>Y PARA REMATAR:</strong> Después de cantar, dame un <strong>beso de película de 10 segundos</strong> para ganar la clave final.</div>
+      <p class="small-note">Recuerda: si te da mucho corte cantar sola, puedes pedirme que lo cante contigo.</p>
+      <input type="text" id="code-final" placeholder="CLAVE FINAL">
+      <div id="err-final" class="error-msg"></div>
+      <button class="btn btn-success" onclick="checkCode('code-final', 'GUAPA', 'err-final', 9)">¡Ir al Premio Final!</button>
+    </div>
+  </div>
+
+  <div id="step-9" class="step">
+    <span class="badge">Fase 9 de 9</span>
+    <h1>🏆 ¡Lo conseguiste!</h1>
+    <p>Rasca con el dedo la tarjeta dorada para descubrir dónde ha estado tu regalo todo este tiempo:</p>
+    <div id="scratch-container">
+      <div id="scratch-secret">
+        <span style="font-size:28px;">🛋️📸</span>
+        <span style="color:var(--accent); font-size:17px; margin-top:6px;">¡EN LA SALA!</span>
+        <span style="font-size:14px; margin-top:4px;">Justo donde empezó todo... ¡delante de tus narices!</span>
+      </div>
+      <canvas id="scratch-canvas" width="280" height="160"></canvas>
+    </div>
+    <p class="small-note">Feliz Navidad, Top Model. Ahora toca llenar ese álbum con nuestras fotos. ❤️</p>
+  </div>
+</div>
+<script>
+  function goToStep(stepNum) {
+    document.querySelectorAll('.step').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('step-' + stepNum).classList.add('active');
+    window.scrollTo(0, 0);
+    if (stepNum === 2) initPuzzle();
+    if (stepNum === 3) initMemory();
+    if (stepNum === 9) initScratch();
+  }
+
+  function checkCode(inputId, expected, errId, nextStep) {
+    var val = document.getElementById(inputId).value.trim().toUpperCase();
+    if (val === expected) {
+      document.getElementById(errId).textContent = '';
+      goToStep(nextStep);
+    } else {
+      document.getElementById(errId).textContent = 'Clave incorrecta. ¡Sigue buscando o portate bien!';
+    }
+  }
+
+  var escapes = 0;
+  var runawayBtn = document.getElementById('runaway-btn');
+  var runawayArea = document.getElementById('runaway-area');
+  var runawayMsg = document.getElementById('runaway-msg');
+  var taunts = new Array("Uy, casi! Muy lenta...", "Seguro que quieres hacer esto?", "Venga, un poquito mas rapido...", "Que se te escapa el No-Regalo!", "Ultimo intento, te dejo ganar...");
+
+  function moveButton(e) {
+    if (escapes < 5) {
+      e.preventDefault();
+      var maxX = runawayArea.clientWidth - runawayBtn.offsetWidth - 10;
+      var maxY = runawayArea.clientHeight - runawayBtn.offsetHeight - 10;
+      runawayBtn.style.left = Math.max(10, Math.floor(Math.random() * maxX)) + 'px';
+      runawayBtn.style.top = Math.max(10, Math.floor(Math.random() * maxY)) + 'px';
+      runawayBtn.style.transform = 'none';
+      runawayMsg.textContent = taunts[escapes];
+      escapes++;
+    } else {
+      goToStep(2);
+    }
+  }
+  runawayBtn.addEventListener('touchstart', moveButton);
+  runawayBtn.addEventListener('click', moveButton);
+
+  var puzzleState = new Array(0, 1, 2, 3, 4, 5, 6, 7, 8);
+  var hasPhoto1 = false;
+
+  function initPuzzle() {
+    var img = new Image();
+    img.onload = function() { hasPhoto1 = true; shufflePuzzle(); };
+    img.onerror = function() { hasPhoto1 = false; shufflePuzzle(); };
+    img.src = 'foto1.jpg';
+  }
+
+  function shufflePuzzle() {
+    puzzleState = new Array(0, 1, 2, 3, 4, 5, 6, 7, 8);
+    var emptyIdx = 8;
+    for (var i = 0; i < 25; i++) {
+      var neighbors = getNeighbors(emptyIdx);
+      var pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+      var temp = puzzleState[emptyIdx];
+      puzzleState[emptyIdx] = puzzleState[pick];
+      puzzleState[pick] = temp;
+      emptyIdx = pick;
+    }
+    renderPuzzle();
+  }
+
+  function getNeighbors(idx) {
+    var r = Math.floor(idx / 3), c = idx % 3, res = new Array();
+    if (r > 0) res.push(idx - 3);
+    if (r < 2) res.push(idx + 3);
+    if (c > 0) res.push(idx - 1);
+    if (c < 2) res.push(idx + 1);
+    return res;
+  }
+
+  function renderPuzzle() {
+    var board = document.getElementById('puzzle-board');
+    board.innerHTML = '';
+    puzzleState.forEach(function(val, idx) {
+      var tile = document.createElement('div');
+      tile.className = 'puzzle-tile' + (val === 8 ? ' puzzle-empty' : '');
+      if (val !== 8) {
+        var origR = Math.floor(val / 3), origC = val % 3;
+        if (hasPhoto1) {
+          tile.style.backgroundImage = "url('foto1.jpg')";
+          tile.style.backgroundPosition = '-' + (origC * 87) + 'px -' + (origR * 87) + 'px';
+        } else {
+          tile.style.background = 'hsl(' + (val * 38) + ', 70%, 45%)';
+          tile.textContent = val + 1;
+        }
+        tile.onclick = function() { moveTile(idx); };
+      }
+      board.appendChild(tile);
+    });
+  }
+
+  function moveTile(idx) {
+    var emptyIdx = puzzleState.indexOf(8);
+    if (getNeighbors(emptyIdx).includes(idx)) {
+      var temp = puzzleState[emptyIdx];
+      puzzleState[emptyIdx] = puzzleState[idx];
+      puzzleState[idx] = temp;
+      renderPuzzle();
+      if (puzzleState.every(function(v, i) { return v === i; })) setTimeout(function() { goToStep(3); }, 500);
+    }
+  }
+
+  function skipPuzzleHint() {
+    puzzleState = new Array(0, 1, 2, 3, 4, 5, 6, 7, 8);
+    renderPuzzle();
+  }
+
+  var fallbackEmojis = new Array('📸', '🎄', '✈️', '❤️', '🍕', '🥂', '🌅', '🎁');
+  var flippedCards = new Array(), matchedPairs = 0;
+
+  function initMemory() {
+    var board = document.getElementById('memory-board');
+    board.innerHTML = '';
+    matchedPairs = 0; flippedCards = new Array();
+    var deck = new Array();
+    for (var i = 0; i < 8; i++) {
+      deck.push({ id: i, img: 'foto' + (i + 1) + '.jpg', emoji: fallbackEmojis[i] });
+      deck.push({ id: i, img: 'foto' + (i + 1) + '.jpg', emoji: fallbackEmojis[i] });
+    }
+    deck.sort(function() { return Math.random() - 0.5; });
+
+    deck.forEach(function(item) {
+      var card = document.createElement('div');
+      card.className = 'mem-card';
+      card.dataset.id = item.id;
+      var span = document.createElement('span');
+      span.textContent = '❓';
+      var img = document.createElement('img');
+      img.src = item.img;
+      img.onerror = function() { this.remove(); card.dataset.fallback = item.emoji; };
+      card.appendChild(span);
+      card.appendChild(img);
+
+      card.onclick = function() {
+        if (card.classList.contains('flipped') || card.classList.contains('matched') || flippedCards.length >= 2) return;
+        card.classList.add('flipped');
+        if (!card.querySelector('img')) { span.textContent = card.dataset.fallback || item.emoji; }
+        else { span.style.display = 'none'; }
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+          var c1 = flippedCards[0], c2 = flippedCards[1];
+          if (c1.dataset.id === c2.dataset.id) {
+            c1.classList.add('matched'); c2.classList.add('matched');
+            flippedCards = new Array(); matchedPairs++;
+            if (matchedPairs === 8) setTimeout(function() { goToStep(4); }, 600);
+          } else {
+            setTimeout(function() {
+              flippedCards.forEach(function(c) {
+                c.classList.remove('flipped');
+                var s = c.querySelector('span');
+                s.style.display = 'block'; s.textContent = '❓';
+              });
+              flippedCards = new Array();
+            }, 750);
+          }
+        }
+      };
+      board.appendChild(card);
+    });
+  }
+  var simonSeq = new Array(), userSeq = new Array(), simonLocked = true;
+
+  function startSimon() {
+    simonSeq = new Array();
+    document.getElementById('simon-start-btn').style.display = 'none';
+    nextSimonRound();
+  }
+
+  function nextSimonRound() {
+    userSeq = new Array(); simonLocked = true;
+    simonSeq.push(Math.floor(Math.random() * 4));
+    document.getElementById('simon-status').textContent = 'Nivel ' + simonSeq.length + ' de 5 - Observa...';
+    var i = 0;
+    var interval = setInterval(function() {
+      flashSimon(simonSeq[i]);
+      i++;
+      if (i >= simonSeq.length) {
+        clearInterval(interval);
+        setTimeout(function() {
+          simonLocked = false;
+          document.getElementById('simon-status').textContent = 'Tu turno! (' + simonSeq.length + ' colores)';
+        }, 400);
+      }
+    }, 650);
+  }
+
+  function flashSimon(idx) {
+    var btn = document.getElementById('s-' + idx);
+    btn.classList.add('lit');
+    setTimeout(function() { btn.classList.remove('lit'); }, 350);
+  }
+
+  function handleSimonClick(idx) {
+    if (simonLocked) return;
+    flashSimon(idx);
+    userSeq.push(idx);
+    var step = userSeq.length - 1;
+    if (userSeq[step] !== simonSeq[step]) {
+      simonLocked = true;
+      document.getElementById('simon-status').textContent = 'Fallaste! Pulsa para reintentar';
+      document.getElementById('simon-start-btn').style.display = 'inline-block';
+      document.getElementById('simon-start-btn').textContent = 'Reintentar Simon';
+      return;
+    }
+    if (userSeq.length === simonSeq.length) {
+      simonLocked = true;
+      if (simonSeq.length >= 5) {
+        document.getElementById('simon-status').textContent = 'Superado!';
+        setTimeout(function() { goToStep(5); }, 700);
+      } else {
+        setTimeout(nextSimonRound, 700);
+      }
+    }
+  }
+
+  function selectDance(idx, query) {
+    document.querySelectorAll('#step-6 .song-option').forEach(function(el, i) { el.classList.toggle('selected', i === idx); });
+    document.getElementById('yt-link').href = 'https://youtube.com' + encodeURIComponent(query);
+    document.getElementById('dance-action').style.display = 'block';
+  }
+
+  function unlockTigresa() {
+    if (document.getElementById('code-cocina').value.trim().toUpperCase() === 'COCINA2026') {
+      document.getElementById('qr-gate').style.display = 'none';
+      document.getElementById('tigresa-section').style.display = 'block';
+    } else {
+      document.getElementById('err-cocina').textContent = 'Mira bien el QR del microondas (COCINA2026)';
+    }
+  }
+
+  function unlockTetris() {
+    if (document.getElementById('code-tigresa').value.trim().toUpperCase() === 'TIGRESA') {
+      document.getElementById('tigresa-section').style.display = 'none';
+      document.getElementById('tetris-section').style.display = 'block';
+      initTetris();
+    } else {
+      document.getElementById('err-tigresa').textContent = 'Aun no has convencido al fotografo...';
+    }
+  }
+
+  var COLS = 10, ROWS = 16, SQ = 20;
+  var tBoard, tPiece, tLines = 0, tInterval;
+  var SHAPES = new Array(
+    new Array(new Array(1,1,1,1)),
+    new Array(new Array(1,1), new Array(1,1)),
+    new Array(new Array(0,1,0), new Array(1,1,1)),
+    new Array(new Array(1,0,0), new Array(1,1,1)),
+    new Array(new Array(0,0,1), new Array(1,1,1))
+  );
+  var COLORS = new Array('#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7');
+
+  function initTetris() {
+    tBoard = new Array();
+    for (var r = 0; r < ROWS; r++) tBoard.push(new Array(COLS).fill(0));
+    tLines = 0; spawnPiece();
+    if (tInterval) clearInterval(tInterval);
+    tInterval = setInterval(tDrop, 550);
+    drawTetris();
+  }
+
+  function spawnPiece() {
+    var idx = Math.floor(Math.random() * SHAPES.length);
+    tPiece = { shape: SHAPES[idx], color: COLORS[idx], x: 3, y: 0 };
+    if (collide(tPiece.x, tPiece.y, tPiece.shape)) {
+      tBoard = new Array();
+      for (var r = 0; r < ROWS; r++) tBoard.push(new Array(COLS).fill(0));
+    }
+  }
+
+  function collide(nx, ny, shape) {
+    for (var r = 0; r < shape.length; r++) {
+      for (var c = 0; c < shape[r].length; c++) {
+        if (!shape[r][c]) continue;
+        var x = nx + c, y = ny + r;
+        if (x < 0 || x >= COLS || y >= ROWS || (y >= 0 && tBoard[y][x])) return true;
+      }
+    }
+    return false;
+  }
+
+  function tMove(dir) { if (!collide(tPiece.x + dir, tPiece.y, tPiece.shape)) { tPiece.x += dir; drawTetris(); } }
+  function tRotate() {
+    var rotated = tPiece.shape[0].map(function(_, i) { return tPiece.shape.map(function(row) { return row[i]; }).reverse(); });
+    if (!collide(tPiece.x, tPiece.y, rotated)) { tPiece.shape = rotated; drawTetris(); }
+  }
+
+  function tDrop() {
+    if (!collide(tPiece.x, tPiece.y + 1, tPiece.shape)) { tPiece.y++; }
+    else {
+      tPiece.shape.forEach(function(row, r) { row.forEach(function(val, c) {
+        if (val && tPiece.y + r >= 0) tBoard[tPiece.y + r][tPiece.x + c] = tPiece.color;
+      }); });
+      for (var r = ROWS - 1; r >= 0; r--) {
+        if (tBoard[r].every(function(cell) { return cell !== 0; })) {
+          tBoard.splice(r, 1); tBoard.unshift(new Array(COLS).fill(0)); tLines++; r++;
+        }
+      }
+      document.getElementById('t-lines').textContent = tLines + ' / 2';
+      if (tLines >= 2) { clearInterval(tInterval); setTimeout(function() { goToStep(8); }, 600); return; }
+      spawnPiece();
+    }
+    drawTetris();
+  }
+
+  function drawTetris() {
+    var ctx = document.getElementById('tetris-canvas').getContext('2d');
+    ctx.clearRect(0, 0, COLS * SQ, ROWS * SQ);
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (tBoard[r][c]) { ctx.fillStyle = tBoard[r][c]; ctx.fillRect(c * SQ, r * SQ, SQ - 1, SQ - 1); }
+      }
+    }
+    tPiece.shape.forEach(function(row, r) { row.forEach(function(val, c) {
+      if (val) { ctx.fillStyle = tPiece.color; ctx.fillRect((tPiece.x + c) * SQ, (tPiece.y + r) * SQ, SQ - 1, SQ - 1); }
+    }); });
+  }
+
+  function selectSing(idx) {
+    document.querySelectorAll('#step-8 .song-option').forEach(function(el, i) { el.classList.toggle('selected', i === idx); });
+    document.getElementById('sing-action').style.display = 'block';
+  }
+
+  function initScratch() {
+    var canvas = document.getElementById('scratch-canvas');
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('✨ RASCA AQUI CON EL DEDO ✨', canvas.width / 2, canvas.height / 2 + 6);
+
+    var scratching = false;
+    function scratch(e) {
+      if (!scratching) return;
+      var rect = canvas.getBoundingClientRect();
+      var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(clientX - rect.left, clientY - rect.top, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    canvas.addEventListener('mousedown', function() { scratching = true; });
+    canvas.addEventListener('mouseup', function() { scratching = false; });
+    canvas.addEventListener('mousemove', scratch);
+    canvas.addEventListener('touchstart', function(e) { scratching = true; scratch(e); });
+    canvas.addEventListener('touchend', function() { scratching = false; });
+    canvas.addEventListener('touchmove', function(e) { e.preventDefault(); scratch(e); });
+  }
+</script>
+</body>
+</html>
